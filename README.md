@@ -38,10 +38,12 @@ These are tested versions, not a claim of compatibility with earlier versions. M
 
 1. In the Hierarchy, right-click the avatar root with a **VRC Avatar Descriptor** and choose **Mobile Expression Converter → Install Component**. You can also use Add Component.
 2. Assign a mesh in the **Face renderers** list, which starts with one slot. Click **Add mesh** for more entries, or **−** to remove one. All assigned meshes must belong to the same avatar. Empty entries are ignored; if a mesh is listed more than once, its first entry is used.
-3. Choose **Processing mode** separately for each mesh: **Multiply (recommended)** for blush and shadows, or **Additive** for bright tears and highlights. New entries default to Multiply. Older configurations retain their existing mode on every assigned mesh. Removing an entry also removes its mode; the remaining mesh/mode pairs stay together.
+3. Choose **Material slots** for each mesh: **All supported slots** uses the mesh's processing mode, while **Selected slots** lists the mesh's zero-based slot numbers, current material names and source shaders. All slots initially remain unchecked. Check the slots to process and choose **Multiply (recommended)** for blush and shadows or **Additive** for bright tears and highlights independently for each checked slot. Unchecked slots remain unchanged. Empty and opaque slots can also be selected for materials that appear only in animations. Unchecking every slot skips that mesh.
 4. Select the **Android** build target and build your avatar normally. NDMF processes the build copy automatically.
 
 When no meshes are assigned, MEC detects one mesh: the descriptor's **LipSync → Face Mesh**, or the first valid `Body` SkinnedMeshRenderer, case-insensitively, including inactive children. Add any other meshes manually. An existing manual selection is preserved, and older components keep their original single-mesh selection. Adding the component and editing the renderer list support Undo. The Inspector supports English, Simplified Chinese, and Japanese.
+
+New mesh entries default to Multiply and all supported slots. Switching to selected slots starts with an empty selection. Selection belongs to a specific renderer and slot index, rather than a Material asset: reusing the same material on another slot or mesh does not select it. Material-switching animations follow their target renderer and slot. Slot numbers do not follow materials when you reorder the renderer's material list. Missing selected slots report an error instead of converting another slot. Removing or replacing a mesh removes its unused slot settings.
 
 To check for a newer stable version, choose **Mobile Expression Converter → Check for Updates** from the Hierarchy context menu or GameObject menu. All editions, including BOOTH imports, use the same VPM repository. The window shows installed and latest versions and provides **Add repository to VCC / ALCOM** and **Copy repository URL**. Add the repository once, then select your project in VCC / ALCOM and install or update **Mobile Expression Converter**. The client manages the package update and dependencies.
 
@@ -49,11 +51,11 @@ To check for a newer stable version, choose **Mobile Expression Converter → Ch
 
 **NDMF Preview** is enabled by default on the component. Enable NDMF preview in the Scene view to see the result while the project targets Android or iOS. PC targets display the original appearance. Use the **NDMF Preview** switch in NDMF's preview controls to compare the result.
 
-Each selected mesh uses its own processing mode. Changing mesh selections, modes, source materials or textures refreshes the preview. Material switches visible in the editor are converted on the preview proxies; this does not simulate an entire Animator controller. Preview only replaces proxy materials, preserves mesh and material-slot structure, and releases generated materials and textures when disabled or rebuilt. Original assets and Windows builds remain unchanged. With VQT preview enabled, MEC's expression preview runs before VQT material conversion.
+Each selected mesh or material slot uses its own processing mode. Changing mesh selections, slot selections, modes, source materials or textures refreshes the preview. Material switches visible in the editor are converted on the preview proxies; this does not simulate an entire Animator controller. Preview only replaces proxy materials, preserves mesh and material-slot structure, and releases generated materials and textures when disabled or rebuilt. Original assets and Windows builds remain unchanged. With VQT preview enabled, MEC's expression preview runs before VQT material conversion.
 
 ## Supported scope
 
-- Transparent lilToon materials and Poiyomi **Fade / Transparent** materials on all selected face renderers.
+- Transparent lilToon materials and Poiyomi **Fade / Transparent** materials on the selected face renderers and material slots.
 - Material-switching animations, including nested BlendTrees, Override Controllers, and materials used only in animations.
 - Main texture color and alpha, static alpha masks, and supported UV transforms.
 - lilToon alpha mask modes 0–4, strength, and offset.
@@ -65,7 +67,7 @@ The original Prefab, Mesh, Material, Texture, AnimationClip, and AnimatorControl
 
 Static and animated expression materials are converted together in NDMF's Transforming phase, after Modular Avatar / lilycalInventory and before VQT. Generated textures remain available to downstream texture optimizers, and MEC preserves their optimized material references. VQT 3.0 keeps supported mobile shaders by default. Plugins that create face material-switching animations must run before this conversion pass.
 
-Meshes can use different modes even when they share a source material. MEC caches output materials by source and mode, while sharing the prepared texture between modes. Material-switching animations use the mode of the renderer they target.
+Meshes and individual slots can use different modes even when they share a source material. MEC caches output materials by source and mode, while sharing the prepared texture between modes. Material-switching animations use the mode of the renderer and slot they target.
 
 ## Limitations
 

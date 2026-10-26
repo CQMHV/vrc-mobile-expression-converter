@@ -78,9 +78,17 @@ namespace MobileExpressionConverter.Editor
             foreach (var renderer in FindTargetRenderers(settings))
             {
                 if (renderer.sharedMesh == null) continue;
+                var slotError = GetMaterialSlotError(settings, renderer);
+                if (slotError != null)
+                {
+                    Fail(settings, slotError);
+                    continue;
+                }
                 var materials = renderer.sharedMaterials;
                 for (var slot = 0; slot < materials.Length; slot++)
                 {
+                    ExpressionProcessingMode mode;
+                    if (!settings.TryGetProcessingMode(renderer, slot, out mode)) continue;
                     if (!ParticleTextureConverter.IsTransparentExpression(materials[slot])) continue;
                     state.Sources.Add(new ExpressionSource
                     {
@@ -114,6 +122,18 @@ namespace MobileExpressionConverter.Editor
                 .Where(renderer => renderer != null)
                 .Distinct();
 
+        internal static string GetMaterialSlotError(MobileExpressionSettings settings, SkinnedMeshRenderer renderer)
+        {
+            var selection = settings.GetMaterialSlotSelection(renderer);
+            if (selection == null || selection.slots == null) return null;
+            var count = renderer.sharedMaterials.Length;
+            foreach (var entry in selection.slots)
+                if (entry != null && (entry.slot < 0 || entry.slot >= count))
+                    return Texts.T("The selected material slot does not exist: ",
+                        "指定的材质槽不存在：", "指定したマテリアルスロットが存在しません: ") + renderer.name + " [" + entry.slot + "]";
+            return null;
+        }
+
         internal static IEnumerable<SkinnedMeshRenderer> FindTargetRenderers(MobileExpressionSettings settings)
         {
             if (GetSelectionError(settings) != null) return Enumerable.Empty<SkinnedMeshRenderer>();
@@ -145,15 +165,17 @@ namespace MobileExpressionConverter.Editor
                 }
                 var materials = renderer.sharedMaterials;
                 var slot = source.MaterialSlot;
-                if (slot >= materials.Length || slot >= renderer.sharedMesh.subMeshCount)
+                if (slot >= materials.Length)
                 {
                     Fail(renderer, Texts.T("The expression material slot changed during build: ",
                         "构建期间表情材质槽发生变化：", "ビルド中に表情マテリアルのスロットが変更されました: ") + slot);
                     continue;
                 }
                 Material replacement;
+                ExpressionProcessingMode mode;
+                if (!state.Settings.TryGetProcessingMode(renderer, slot, out mode)) continue;
                 if (!TryConvertMaterial(context, state, source.Material, renderer,
-                        state.Settings.GetProcessingMode(renderer), out replacement)) continue;
+                        mode, out replacement)) continue;
                 // Replace exactly one existing slot; never assign a Mesh or change the array length.
                 materials[slot] = replacement;
                 renderer.sharedMaterials = materials;
@@ -228,6 +250,9 @@ namespace MobileExpressionConverter.Editor
                                 : (binding.path.Length == 0 ? animationRoot : animationRoot.Find(binding.path))?.gameObject;
                             var renderer = obj != null ? obj.GetComponent<SkinnedMeshRenderer>() : null;
                             if (renderer == null || !targets.Contains(renderer) || renderer.sharedMesh == null) continue;
+                            ExpressionProcessingMode mode;
+                            if (GetMaterialSlotError(state.Settings, renderer) != null ||
+                                !state.Settings.TryGetProcessingMode(renderer, slot, out mode)) continue;
                             var frames = clip.GetObjectCurve(binding);
                             if (frames == null) continue;
                             // VirtualClip's arrays are cached. Copy before editing, then commit via SetObjectCurve.
@@ -241,7 +266,7 @@ namespace MobileExpressionConverter.Editor
                                 if (!ParticleTextureConverter.IsTransparentExpression(source))
                                     source = ObjectRegistry.GetReference(material).Object as Material;
                                 if (!ParticleTextureConverter.IsTransparentExpression(source)) continue;
-                                if (slot >= renderer.sharedMaterials.Length || slot >= renderer.sharedMesh.subMeshCount)
+                                if (slot >= renderer.sharedMaterials.Length)
                                 {
                                     Fail(renderer, Texts.T("The animated expression material slot does not exist: ",
                                         "材质切换动画引用的表情材质槽不存在：",
@@ -250,7 +275,7 @@ namespace MobileExpressionConverter.Editor
                                 }
                                 Material replacement;
                                 if (!TryConvertMaterial(context, state, source, renderer,
-                                        state.Settings.GetProcessingMode(renderer), out replacement)) continue;
+                                        mode, out replacement)) continue;
                                 if (rewritten[index].value == replacement) continue;
                                 rewritten[index].value = replacement;
                                 changed = true;

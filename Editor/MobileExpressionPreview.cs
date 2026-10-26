@@ -56,7 +56,8 @@ namespace MobileExpressionConverter.Editor
                     context.ObservePath(candidate.transform);
                 }
                 var renderers = MobileExpressionPlugin.FindTargetRenderers(settings)
-                    .Where(r => r.sharedMesh != null).Cast<Renderer>().ToArray();
+                    .Where(r => r.sharedMesh != null && MobileExpressionPlugin.GetMaterialSlotError(settings, r) == null)
+                    .Cast<Renderer>().ToArray();
                 if (renderers.Length != 0)
                     groups.Add(RenderGroup.For(renderers).WithData(settings, EqualityComparer<MobileExpressionSettings>.Default));
             }
@@ -83,7 +84,8 @@ namespace MobileExpressionConverter.Editor
         private sealed class PreviewNode : IRenderFilterNode
         {
             private readonly MobileExpressionSettings settings;
-            private readonly Dictionary<Renderer, ExpressionProcessingMode> modes = new Dictionary<Renderer, ExpressionProcessingMode>();
+            private readonly Dictionary<(Renderer, int), ExpressionProcessingMode> modes =
+                new Dictionary<(Renderer, int), ExpressionProcessingMode>();
             private readonly Dictionary<(Material, ExpressionProcessingMode), Material> materials =
                 new Dictionary<(Material, ExpressionProcessingMode), Material>();
             private readonly Dictionary<Material, Texture2D> textures = new Dictionary<Material, Texture2D>();
@@ -106,13 +108,19 @@ namespace MobileExpressionConverter.Editor
                 {
                     var original = pair.Item1 as SkinnedMeshRenderer;
                     if (original == null || pair.Item2 == null) continue;
-                    var mode = settings.GetProcessingMode(original);
-                    modes[original] = mode;
-                    foreach (var source in original.sharedMaterials.Concat(pair.Item2.sharedMaterials))
+                    var sourceSlots = original.sharedMaterials;
+                    var proxySlots = pair.Item2.sharedMaterials;
+                    for (var slot = 0; slot < sourceSlots.Length; slot++)
                     {
-                        if (source == null) continue;
-                        inputs.Add(source);
-                        Convert(source, mode);
+                        ExpressionProcessingMode mode;
+                        if (!settings.TryGetProcessingMode(original, slot, out mode)) continue;
+                        modes[(original, slot)] = mode;
+                        foreach (var source in new[] { sourceSlots[slot], slot < proxySlots.Length ? proxySlots[slot] : null })
+                        {
+                            if (source == null) continue;
+                            inputs.Add(source);
+                            Convert(source, mode);
+                        }
                     }
                 }
                 ObserveInputs(computeContext);
@@ -181,12 +189,13 @@ namespace MobileExpressionConverter.Editor
 
             public void OnFrame(Renderer original, Renderer proxy)
             {
-                ExpressionProcessingMode mode;
-                if (disposed || proxy == null || !modes.TryGetValue(original, out mode)) return;
+                if (disposed || proxy == null) return;
                 var slots = proxy.sharedMaterials;
                 var changed = false;
                 for (var index = 0; index < slots.Length; index++)
                 {
+                    ExpressionProcessingMode mode;
+                    if (!modes.TryGetValue((original, index), out mode)) continue;
                     var source = slots[index];
                     if (source == null) continue;
                     Material replacement;
