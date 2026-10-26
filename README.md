@@ -49,7 +49,7 @@ To check for a newer stable version, choose **Mobile Expression Converter → Ch
 
 ## NDMF preview
 
-**NDMF Preview** is enabled by default on the component. Enable NDMF preview in the Scene view to see the result while the project targets Android or iOS. PC targets display the original appearance. Use the **NDMF Preview** switch in NDMF's preview controls to compare the result.
+Use the component's **Start NDMF Preview / Stop NDMF Preview** button to toggle the effect on any build target. **Auto preview on mobile targets** is enabled by default: on Android/iOS it automatically starts NDMF preview and disables the button. Uncheck this option to control preview with the button. On PC the button remains available regardless of this option. Manual preview is temporary editor state and resets on script reload; it is not saved to the avatar.
 
 Each selected mesh or material slot uses its own processing mode. Changing mesh selections, slot selections, modes, source materials or textures refreshes the preview. Material switches visible in the editor are converted on the preview proxies; this does not simulate an entire Animator controller. Preview only replaces proxy materials, preserves mesh and material-slot structure, and releases generated materials and textures when disabled or rebuilt. Original assets and Windows builds remain unchanged. With VQT preview enabled, MEC's expression preview runs before VQT material conversion.
 

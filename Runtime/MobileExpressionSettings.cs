@@ -40,8 +40,15 @@ namespace MobileExpressionConverter
         [Tooltip("Processing mode for the first mesh. Also preserves the mode of older mesh entries without a saved per-mesh mode.")]
         public ExpressionProcessingMode processingMode = ExpressionProcessingMode.Multiply;
 
-        [Tooltip("Preview mobile expressions in NDMF without changing the original avatar or the build target.")]
+        [Tooltip("Automatically enable NDMF preview on Android/iOS build targets and lock the preview button while automatic preview is active.")]
         public bool previewInEditor = true;
+
+        [NonSerialized]
+        public bool manualPreviewInEditor;
+
+        public bool IsPreviewAutomatic(bool isMobileTarget) => previewInEditor && isMobileTarget;
+
+        public bool ShouldPreview(bool isMobileTarget) => IsPreviewAutomatic(isMobileTarget) || manualPreviewInEditor;
 
         [HideInInspector]
         public ExpressionProcessingMode[] additionalProcessingModes = new ExpressionProcessingMode[0];

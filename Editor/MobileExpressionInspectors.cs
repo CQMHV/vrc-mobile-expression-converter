@@ -246,6 +246,30 @@ namespace MobileExpressionConverter.Editor
             }
         }
 
+        private void DrawPreviewControls()
+        {
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("previewInEditor"), new GUIContent(Texts.T(
+                "Auto preview on mobile targets", "移动端构建目标下自动预览", "モバイルターゲットで自動プレビュー")));
+            serializedObject.ApplyModifiedProperties();
+            var settings = (MobileExpressionSettings)target;
+            var mobile = MobileExpressionPlugin.IsMobileTarget(EditorUserBuildSettings.activeBuildTarget);
+            var automatic = settings.IsPreviewAutomatic(mobile);
+            if (automatic && settings.enabled) MobileExpressionPreview.EnableGlobalPreview();
+            var preview = settings.ShouldPreview(mobile);
+            using (new EditorGUI.DisabledScope(automatic))
+                if (GUILayout.Button(preview
+                        ? Texts.T("Stop NDMF Preview", "关闭 NDMF 预览", "NDMF プレビューを終了")
+                        : Texts.T("Start NDMF Preview", "开启 NDMF 预览", "NDMF プレビューを開始")))
+                    MobileExpressionPreview.ToggleManualPreview(settings);
+            EditorGUILayout.HelpBox(automatic ? Texts.T(
+                "NDMF preview is automatically enabled on Android/iOS. Uncheck auto preview to use the preview button.",
+                "Android/iOS 目标下已自动开启 NDMF 预览。取消勾选自动预览后，才可使用按钮切换。",
+                "Android/iOS ターゲットで NDMF プレビューが自動的に有効です。自動プレビューをオフにするとボタンで切り替えられます。") : Texts.T(
+                "Click to toggle NDMF preview on any build target. Auto preview locks the button only on Android/iOS targets.",
+                "点击按钮可在任意构建目标下切换 NDMF 预览。自动预览仅在 Android/iOS 目标下锁定按钮。",
+                "どのビルドターゲットでもボタンで NDMF プレビューを切り替えられます。自動プレビューは Android/iOS でのみボタンをロックします。"), MessageType.None);
+        }
+
         public override void OnInspectorGUI()
         {
             LanguageSwitcher.DrawImmediate();
@@ -258,13 +282,7 @@ namespace MobileExpressionConverter.Editor
             serializedObject.Update();
             EnsureProcessingModes(serializedObject);
             DrawFaceRenderers();
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("previewInEditor"),
-                new GUIContent(Texts.T("NDMF Preview", "NDMF 预览", "NDMF プレビュー")));
-            EditorGUILayout.HelpBox(Texts.T(
-                "NDMF Preview is enabled by default and displays mobile expressions in the Scene view on Android/iOS build targets. PC targets show the original appearance.",
-                "NDMF 预览默认启用，在 Android/iOS 构建目标下于 Scene 视图显示移动端表情。PC 目标下显示原始效果。",
-                "NDMF プレビューは初期状態で有効です。Android/iOS のビルドターゲットでモバイル表情を表示し、PC ターゲットでは元の外観を表示します。"), MessageType.None);
-            serializedObject.ApplyModifiedProperties();
+            DrawPreviewControls();
             var settings = (MobileExpressionSettings)target;
             EditorGUILayout.HelpBox(Texts.T(
                 "Detection selects one face mesh by default. Process all supported slots, or select specific slots and set their modes independently.",

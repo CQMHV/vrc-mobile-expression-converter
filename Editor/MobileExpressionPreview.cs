@@ -14,39 +14,63 @@ using Object = UnityEngine.Object;
 
 namespace MobileExpressionConverter.Editor
 {
+    [InitializeOnLoad]
     internal sealed class MobileExpressionPreview : IRenderFilter
     {
-        private static readonly TogglablePreviewNode Control = TogglablePreviewNode.Create(
-            () => Texts.T("NDMF Preview", "NDMF 预览", "NDMF プレビュー"),
-            "com.cqmhv.mobile-expression-converter/preview", true);
-
         private static readonly PublishedValue<bool> MobileTarget =
             new PublishedValue<bool>(MobileExpressionPlugin.IsMobileTarget(EditorUserBuildSettings.activeBuildTarget));
 
         static MobileExpressionPreview()
         {
             EditorUserBuildSettings.activeBuildTargetChanged += () =>
+            {
                 MobileTarget.Value = MobileExpressionPlugin.IsMobileTarget(EditorUserBuildSettings.activeBuildTarget);
+                EnableAutomaticPreviews();
+            };
+            EditorApplication.hierarchyChanged += EnableAutomaticPreviews;
+            EditorApplication.delayCall += EnableAutomaticPreviews;
         }
 
-        public IEnumerable<TogglablePreviewNode> GetPreviewControlNodes()
+        internal static void EnableGlobalPreview()
         {
-            yield return Control;
+            if (!NDMFPreviewPrefs.instance.EnablePreview)
+                EditorApplication.ExecuteMenuItem("Tools/NDM Framework/Enable Previews");
         }
 
-        public bool IsEnabled(ComputeContext context) => context.Observe(Control.IsEnabled);
+        private static void EnableAutomaticPreviews()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || !MobileTarget.Value) return;
+            if (Resources.FindObjectsOfTypeAll<MobileExpressionSettings>().Any(settings =>
+                    !EditorUtility.IsPersistent(settings) && settings.gameObject.scene.IsValid() &&
+                    settings.gameObject.scene.isLoaded && settings.gameObject.activeInHierarchy &&
+                    settings.enabled && settings.IsPreviewAutomatic(MobileTarget.Value)))
+                EnableGlobalPreview();
+        }
+
+        internal static void ToggleManualPreview(MobileExpressionSettings settings)
+        {
+            var mobile = MobileExpressionPlugin.IsMobileTarget(EditorUserBuildSettings.activeBuildTarget);
+            if (settings == null || !settings.enabled || settings.IsPreviewAutomatic(mobile)) return;
+            settings.manualPreviewInEditor = !settings.manualPreviewInEditor;
+            ChangeNotifier.NotifyObjectUpdate(settings);
+            if (settings.manualPreviewInEditor) EnableGlobalPreview();
+            SceneView.RepaintAll();
+        }
+
+        public IEnumerable<TogglablePreviewNode> GetPreviewControlNodes() => Enumerable.Empty<TogglablePreviewNode>();
+
+        public bool IsEnabled(ComputeContext context) => true;
 
         public ImmutableList<RenderGroup> GetTargetGroups(ComputeContext context)
         {
-            if (!context.Observe(MobileTarget))
-                return ImmutableList<RenderGroup>.Empty;
+            var mobile = context.Observe(MobileTarget);
             var groups = ImmutableList.CreateBuilder<RenderGroup>();
             foreach (var root in context.GetAvatarRoots())
             {
                 var settings = context.GetComponent<MobileExpressionSettings>(root);
                 if (settings == null) continue;
                 context.Observe(settings);
-                if (!settings.enabled || !settings.previewInEditor) continue;
+                if (!settings.enabled || !context.Observe(settings, s => s.ShouldPreview(mobile))) continue;
                 var descriptor = context.GetComponent<VRCAvatarDescriptor>(root);
                 if (descriptor != null) context.Observe(descriptor);
                 foreach (var candidate in context.GetComponentsInChildren<SkinnedMeshRenderer>(root, true))
@@ -103,7 +127,8 @@ namespace MobileExpressionConverter.Editor
             internal void Prepare(IEnumerable<(Renderer, Renderer)> proxyPairs, ComputeContext computeContext)
             {
                 context = computeContext;
-                if (settings == null || !settings.enabled || !settings.previewInEditor) return;
+                if (settings == null || !settings.enabled || !settings.ShouldPreview(
+                        MobileExpressionPlugin.IsMobileTarget(EditorUserBuildSettings.activeBuildTarget))) return;
                 foreach (var pair in proxyPairs)
                 {
                     var original = pair.Item1 as SkinnedMeshRenderer;
@@ -163,7 +188,11 @@ namespace MobileExpressionConverter.Editor
 
             private void ObserveInputs(ComputeContext computeContext)
             {
-                if (settings != null) computeContext.Observe(settings);
+                if (settings != null)
+                {
+                    computeContext.Observe(settings);
+                    computeContext.Observe(settings, s => s.manualPreviewInEditor);
+                }
                 foreach (var material in inputs)
                 {
                     if (material == null) continue;
