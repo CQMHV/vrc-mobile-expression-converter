@@ -36,7 +36,7 @@ These are tested versions, not a claim of compatibility with earlier versions. M
 
 ## Usage
 
-1. In the Hierarchy, right-click the avatar root with a **VRC Avatar Descriptor** and choose **Mobile Expression Converter → Install Component**. You can also use Add Component.
+1. In the Hierarchy, right-click the avatar root with a **VRC Avatar Descriptor** and choose **Mobile Expression Converter → Install Component**.
 2. Assign a mesh in the **Face renderers** list, which starts with one slot. Click **Add mesh** for more entries, or **−** to remove one. All assigned meshes must belong to the same avatar. Empty entries are ignored; if a mesh is listed more than once, its first entry is used.
 3. Choose **Material slots** for each mesh: **All supported slots** uses the mesh's processing mode, while **Selected slots** lists the mesh's zero-based slot numbers, current material names and source shaders. All slots initially remain unchecked. Check the slots to process and choose **Multiply (recommended)** for blush and shadows or **Additive** for bright tears and highlights independently for each checked slot. Unchecked slots remain unchanged. Empty and opaque slots can also be selected for materials that appear only in animations. Unchecking every slot skips that mesh.
 4. Select the **Android** build target and build your avatar normally. NDMF processes the build copy automatically.

@@ -27,7 +27,7 @@ namespace MobileExpressionConverter
         public MaterialSlotSettings[] slots = new MaterialSlotSettings[0];
     }
 
-    [AddComponentMenu("Mobile Expression Converter")]
+    [AddComponentMenu("")]
     [DisallowMultipleComponent]
     public sealed class MobileExpressionSettings : MonoBehaviour, INDMFEditorOnly
     {
