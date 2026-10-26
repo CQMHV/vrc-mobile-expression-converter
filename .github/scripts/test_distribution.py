@@ -41,6 +41,16 @@ class DistributionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_listing.read_version(self.data, self.manifest["url"], "99.99.99")
 
+    def test_release_notes_include_only_the_target_version(self):
+        notes = (Path(self.directory.name) / "release-notes.md").read_text(encoding="utf-8")
+        self.assertTrue(notes.startswith("- "))
+        self.assertNotIn("\n## ", notes)
+        self.assertEqual(notes, build_package.release_notes(build_package.ROOT, self.manifest["version"]))
+
+    def test_missing_release_notes_are_rejected(self):
+        with self.assertRaises(ValueError):
+            build_package.release_notes(build_package.ROOT, "99.99.99")
+
     def test_wrong_license_and_url_are_rejected(self):
         for field, value in [("license", "AGPL-3.0-or-later"), ("url", "https://example.com/package.zip")]:
             manifest = dict(self.manifest, **{field: value})

@@ -1,5 +1,15 @@
 # Validation and implementation notes
 
+## Version 1.4.0 preview controls — October 26, 2026
+
+Runtime and editor sources compile against Test-Avatar's Unity 2022.3.22f1 and NDMF 1.14.8 references. Eight automatic/manual/platform policy combinations pass, along with checks for automatic preview enabled by default and nonserialized manual state. These policy checks use the actual settings source with lightweight Unity type stubs. Live Inspector button clicks, global preview activation and Scene view transitions remain unverified.
+
+## Version 1.4.0 material-slot selection
+
+Runtime and editor sources compile with Unity 2022.3.22f1 and NDMF 1.14.8. Nineteen isolated checks cover default mesh modes, shared materials across meshes and slots, independent slot modes, static and animated conversion, empty and opaque animation slots, unchanged keyframe times and null references, preview parity, missing and empty selections, source preservation, and more material slots than submeshes. The checks use a namespaced validation copy with a controlled mobile predicate; they do not switch the editor's build target or save scene/asset files.
+
+Normal-import Inspector serialization, prefab cloning and interactive Inspector use remain unverified. The isolated dynamic assembly does not participate in Unity's normal serialized-type registration. These checks do not build an Android application or repeat device testing.
+
 ## Version 1.3.0 NDMF preview — October 18, 2026
 
 The runtime and editor sources compiled with Unity 2022.3.22f1 against the existing CQMHVPinkChocolat project's NDMF 1.14.8 and SDK assemblies. An existing-project batch run passed 18 preview checks using disposable objects in an untitled batch scene. It exercised the initial disabled preview default (subsequently changed to enabled), target-group discovery, two meshes sharing a source with separate Multiply / Additive outputs, shared generated textures, preservation of opaque/null slots and original renderer/material/texture references, shape-only resource reuse, material-triggered rebuilds, material-switch invalidation, idempotent disposal, disabled-preview behavior and preservation of the build target.

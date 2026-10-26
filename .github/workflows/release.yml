@@ -84,7 +84,7 @@ jobs:
             gh release create "v$VERSION" "dist/$ARCHIVE_NAME.zip" \
               "$UNITY_PROJECT/$ARCHIVE_NAME.unitypackage" dist/package.json \
               --target "$GITHUB_SHA" --title "Mobile Expression Converter $VERSION" \
-              --notes-file CHANGELOG.md
+              --notes-file dist/release-notes.md
           fi
   pages:
     needs: release

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 — 2026-10-26
+
+- Hide the component from Unity's Add Component menu; install it from Mobile Expression Converter → Install Component in the avatar's Hierarchy context menu.
+- Control NDMF preview with a start/stop button. Repurpose the existing checkbox as automatic preview on Android/iOS targets, enabled by default; automatic preview locks the button until unchecked. Manual preview is available on every build target.
+- Select material slots independently on each mesh and assign Multiply or Additive to each selected slot. The default remains all supported slots using the mesh mode.
+- Apply the same renderer-and-slot selection to static materials, material-switching animations and NDMF preview, preserving unselected slots even when they share a Material asset.
+- Start selected-slot mode with all slots unchecked. List zero-based slot numbers, current material names and source shaders, including empty slots, and report missing selected slots. Mesh removal and replacement clean up unused slot settings.
+
 ## 1.3.0 — 2026-10-18
 
 - Group component installation and update checks under the Mobile Expression Converter menu. Reuse an existing component without resetting its settings.

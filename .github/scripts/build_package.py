@@ -52,8 +52,17 @@ def validate(root):
     return manifest
 
 
+def release_notes(root, version):
+    changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+    match = re.search(rf"^## {re.escape(version)}(?:[ \t]+[^\n]*)?\n\n(.*?)(?=^## |\Z)", changelog, re.M | re.S)
+    if match is None or not match[1].strip():
+        raise ValueError(f"Missing release notes for {version}")
+    return match[1].strip() + "\n"
+
+
 def build(root, output):
     manifest = validate(root)
+    notes = release_notes(root, manifest["version"])
     output.mkdir(parents=True, exist_ok=True)
     archive = output / f"{PACKAGE}-{manifest['version']}.zip"
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as target:
@@ -63,6 +72,7 @@ def build(root, output):
             info.compress_type = zipfile.ZIP_DEFLATED
             target.writestr(info, path.read_bytes())
     (output / "package.json").write_text(json.dumps(manifest, indent=4) + "\n", encoding="utf-8")
+    (output / "release-notes.md").write_text(notes, encoding="utf-8")
     checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
     print(f"Built {archive.name}: {checksum}")
     return archive
