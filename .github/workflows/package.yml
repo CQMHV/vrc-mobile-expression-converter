@@ -1,0 +1,47 @@
+name: Validate VPM package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      skip-macos:
+        description: Skip macOS when validating a package build.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.skip-macos && '["windows-latest","ubuntu-latest"]' || '["windows-latest","macos-latest","ubuntu-latest"]') }}
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check out the shared package builder
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: VRCLearn/VPM-Builder-Action
+          ref: main
+          path: .builder
+          persist-credentials: false
+      - name: Verify both archives and package metadata
+        run: >-
+          python -B .builder/tools/build_package.py --repository "${{ github.repository }}"
+          --revision "${{ github.sha }}" --output dist/preview --check-listing
+          --root-guid "0ba0b5e26ac66f04d955a23e454aa5cc"
+      - name: Verify package contracts
+        run: python -m unittest discover -s .github/scripts -v
