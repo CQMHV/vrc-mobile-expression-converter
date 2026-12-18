@@ -6,9 +6,9 @@ Mobile Expression Converter (MEC) converts supported lilToon and Poiyomi face ma
 
 **This is an approximate conversion.** Blush, blue shading, and other dark overlays work well with Multiply. Additive can display white tears and highlights, but brightens the background and cannot reproduce dark overlays.
 
-## Installation with VCC / ALCOM
+## Installation with VCC / ALCOMD
 
-Open the [VPM installation page](https://cqmhv.github.io/vrc-mobile-expression-converter/) and click **Add to VCC / ALCOM**. You can also add this repository URL manually in the package manager:
+Open the [VPM installation page](https://cqmhv.github.io/vrc-mobile-expression-converter/) and click **Add to VCC/ALCOMD**. You can also add this repository URL manually in the package manager:
 
 ```text
 https://cqmhv.github.io/vrc-mobile-expression-converter/index.json
@@ -16,11 +16,15 @@ https://cqmhv.github.io/vrc-mobile-expression-converter/index.json
 
 Add **Mobile Expression Converter** to an Avatar project. The manifest declares the SDK and NDMF dependencies. This repository also lists NDMF from its [official repository](https://vpm.nadena.dev/vpm.json), preserving upstream download URLs and checksums, so a separate NDMF repository is not required for VPM installation. The official VRChat repository supplies the SDK.
 
-For manual installation, download the VPM ZIP from [Releases](https://github.com/CQMHV/vrc-mobile-expression-converter/releases/latest) and extract it to `Packages/com.cqmhv.mobile-expression-converter`. Install the required dependencies first. If upgrading from the old Assets distribution, remove `Assets/MobileExpressionConverter` before manual installation; VPM uses the legacy folder migration metadata to remove it automatically.
+### Other installation methods
 
-Releases also include an embedded `.unitypackage` for **Assets → Import Package → Custom Package**. Like the VPM ZIP, it installs to `Packages/com.cqmhv.mobile-expression-converter` and requires the SDK and NDMF dependencies to be installed first. Use one installation method. Remove the old Assets copy before importing manually.
+Install the VRChat Avatars SDK and NDMF first. Use only one copy of Mobile Expression Converter per project. Remove the previous copy before changing installation methods.
 
-The package includes the component source, documentation, and license. It does not bundle SDKs, shader packages, or avatar assets. There is no bundled legacy Assets copy.
+- **VPM ZIP** — Extract the ZIP from [Releases](https://github.com/CQMHV/vrc-mobile-expression-converter/releases/latest) to `Packages/com.cqmhv.mobile-expression-converter`.
+- **Git** — In Unity Package Manager, choose **Add package from git URL** and enter `https://github.com/CQMHV/vrc-mobile-expression-converter.git?path=/Packages/com.cqmhv.mobile-expression-converter`. Replace any existing repository-root Git URL with this URL.
+- **UnityPackage** — Choose **Assets → Import Package → Custom Package**. New builds import into `Assets/CQMHV/Mobile Expression Converter`. Published archives through v1.4.0 install under `Packages/com.cqmhv.mobile-expression-converter`.
+
+The package includes the component source, documentation, and license. It does not bundle SDKs, shader packages, or avatar assets.
 
 ### Tested environment
 
@@ -88,7 +92,7 @@ Editor checks cover Chocolat, Chiffon, Milk-Re, Shinano, and Mafuyu; full NDMF +
 
 On October 2, 2026, the project owner reported that one processed avatar worked on an Android device. This confirms a real-device result for that avatar, without claiming that every avatar has been tested on hardware.
 
-See [validation notes](docs/VALIDATION.md) for the verification scope and build stages.
+See [validation notes](https://github.com/CQMHV/vrc-mobile-expression-converter/blob/main/Packages/com.cqmhv.mobile-expression-converter/docs/VALIDATION.md) for the verification scope and build stages.
 
 ## License
 
@@ -96,8 +100,6 @@ Copyright (c) 2026 CQMHV. Licensed under **GNU Affero General Public License ver
 
 ## Releasing
 
-Bump `package.json` and its release URL, update `CHANGELOG.md`, and run the **Release VPM package** workflow. Release assets are a VPM ZIP, an embedded UnityPackage, and `package.json`. Re-running the workflow for an existing version can add a missing UnityPackage using the already published ZIP without replacing published assets.
+Update the version in `Packages/com.cqmhv.mobile-expression-converter/package.json` and add a matching `## [X.Y.Z] - YYYY-MM-DD` entry to `CHANGELOG.md`. Run **Build and publish a VPM package** manually to verify the archives without publishing. Push a matching `X.Y.Z` tag without a `v` prefix to publish the ZIP, UnityPackage, package manifest and SHA-256 checksums.
 
-The Pages workflow uses the official `vrchat-community/template-package` website and `vrchat-community/package-list-action` renderer, following VRCLearn's distribution approach. Listing metadata lives in `.github/source.json`. The listing builder reads published release ZIPs to generate an index with SHA-256 checksums, retaining earlier versions. Checksums are part of the VPM index; there is no separate checksum release asset.
-
-Each listing build also synchronizes the NDMF package entries from the official upstream index. The packages remain hosted upstream; NDMF binaries are not bundled into MEC. Upstream fetch or metadata validation failures stop deployment instead of publishing an incomplete dependency listing.
+The website and package workflows follow [VPM Builder](https://github.com/VRCLearn/VPM-Builder-Action) on `main`. The website uses `source.json` to index published releases and NDMF from its official repository.

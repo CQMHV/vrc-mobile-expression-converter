@@ -1,0 +1,56 @@
+{
+    "name": "Mobile Expression Converter",
+    "id": "com.cqmhv.mobile-expression-converter.repository",
+    "url": "https://cqmhv.github.io/vrc-mobile-expression-converter/index.json",
+    "author": {
+        "name": "CQMHV",
+        "url": "https://github.com/CQMHV",
+        "email": "vpm@cqmhv.com"
+    },
+    "description": "Adapt transparent facial effects for VRChat Android avatars with NDMF.",
+    "infoLink": {
+        "text": "Source and documentation",
+        "url": "https://github.com/CQMHV/vrc-mobile-expression-converter"
+    },
+    "localizations": {
+        "zh-CN": {
+            "name": "Mobile Expression Converter",
+            "description": "通过 NDMF 为 VRChat 安卓头像适配透明面部特效。"
+        },
+        "zh-TW": {
+            "name": "Mobile Expression Converter",
+            "description": "透過 NDMF 為 VRChat Android 虛擬化身調整透明臉部特效。"
+        },
+        "ja-JP": {
+            "name": "Mobile Expression Converter",
+            "description": "NDMF を使って顔の透明エフェクトを VRChat の Android 版アバター向けに変換します。"
+        },
+        "ko-KR": {
+            "name": "Mobile Expression Converter",
+            "description": "NDMF로 투명 얼굴 효과를 VRChat Android 아바타에 맞게 변환합니다."
+        }
+    },
+    "bannerUrl": "website/banner.png",
+    "bannerDarkUrl": "website/banner-dark.png",
+    "faviconUrl": "website/favicon.png",
+    "theme": {
+        "color": "#6CB6FF",
+        "variant": "vibrant"
+    },
+    "githubRepos": [
+        {
+            "repo": "CQMHV/vrc-mobile-expression-converter",
+            "packages": [
+                "com.cqmhv.mobile-expression-converter"
+            ]
+        }
+    ],
+    "vpmRepos": [
+        {
+            "url": "https://vpm.nadena.dev/vpm.json",
+            "packages": [
+                "nadena.dev.ndmf"
+            ]
+        }
+    ]
+}
