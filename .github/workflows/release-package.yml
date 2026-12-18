@@ -1,4 +1,5 @@
 name: Build and publish a VPM package
+run-name: ${{ github.event_name == 'workflow_dispatch' && 'Preview package' || 'Publish package' }} · ${{ github.ref_name }}
 
 on:
     workflow_dispatch:
